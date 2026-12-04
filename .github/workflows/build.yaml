@@ -35,6 +35,10 @@ jobs:
       - name: Install dependencies
         run: python -m pip install -r cache/requirements.txt
 
+      # Fail before touching profile.svg or the LOC cache if the code is broken.
+      - name: Run tests
+        run: python -m unittest
+
       - name: Update README file
         env:
           ACCESS_TOKEN: ${{ secrets.ACCESS_TOKEN }}

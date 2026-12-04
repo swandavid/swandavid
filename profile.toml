@@ -1,0 +1,17 @@
+# Facts shown on the profile card. today.py reads this on every build, so
+# editing a value here is all it takes to change the card.
+
+name = "David Swan"
+role = "AI Research Engineer"
+company = "Lockheed Martin Space"
+birthday = 2000-12-21  # drives the computed "uptime" row
+
+# Left-column rows, top to bottom, shown after "uptime".
+[info]
+focus = "Robotics, Webscraping"
+stack = "Python, C++, PyTorch"
+editor = "VSCode, Nvim"
+speaks = "English, Spanish"
+email = "adavidswan@gmail.com"
+linkedin = "d-swan"
+discord = "swanadavid"
