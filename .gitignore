@@ -1,0 +1,10 @@
+.env
+__pycache__/
+*.pyc
+.playwright-mcp/
+
+# Agent skills (see AGENTS.md)
+# Issues are tracked in GitHub, so .scratch/ is throwaway working space.
+# GLOSSARY.md and docs/adr/ are intentionally tracked.
+.scratch/
+.claude/settings.local.json
