@@ -626,7 +626,7 @@ if __name__ == '__main__':
             ('stack', 'Python, C++, PyTorch'),
             ('editor', 'VSCode, Nvim'),
             ('speaks', 'English, Spanish'),
-            ('email', 'david.soccer.swan@gmail.com'),
+            ('email', 'adavidswan@gmail.com'),
             ('linkedin', 'd-swan'),
             ('discord', 'swanadavid'),
         ],
