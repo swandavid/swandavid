@@ -43,10 +43,6 @@ jobs:
         env:
           ACCESS_TOKEN: ${{ secrets.ACCESS_TOKEN }}
           USER_NAME: ${{ secrets.USER_NAME }}
-          # Optional: comma-separated list of extra git author emails you commit
-          # with that are NOT linked to your GitHub account. Without these, those
-          # commits are invisible to the API and go uncounted.
-          AUTHOR_EMAILS: ${{ secrets.AUTHOR_EMAILS }}
         run: python today.py
 
       - name: Commit

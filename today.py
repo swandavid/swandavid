@@ -12,10 +12,10 @@ Environment:
                  misses ~660 of my commits. The classic `repo` scope covers
                  collaborator repos.
   USER_NAME      the GitHub login, e.g. 'swandavid'.
-  AUTHOR_EMAILS  optional comma-separated git author emails that are not linked
-                 to the GitHub account. Commits made with these show up as
-                 author.user == null in the API, so without listing them here
-                 they are silently attributed to nobody.
+
+Commits are matched to me by GitHub account, so every email I commit with must
+be added (and verified) under GitHub Settings -> Emails, or those commits go
+uncounted.
 
 Card facts (name, role, contact rows) live in profile.toml.
 """
@@ -162,11 +162,8 @@ def avatar_data_uri(client, login):
 
 class GitHubHistory:
     """
-    The LOC ledger's CommitHistory, backed by GitHub.
-
-    GitHub ANDs the fields of a single CommitAuthor, so an {id, emails} filter
-    matches nothing. Each identity is walked in turn and commits are yielded
-    once each, in case a commit matches more than one.
+    The LOC ledger's CommitHistory, backed by GitHub: my commits on a repo's
+    default branch, matched by account id.
     """
     COMMITS = '''
     query ($repo_name: String!, $owner: String!, $cursor: String, $author: CommitAuthor!) {
@@ -184,23 +181,19 @@ class GitHubHistory:
         }
     }'''
 
-    def __init__(self, client, owner_id, emails=()):
+    def __init__(self, client, owner_id):
         self.client = client
-        self.authors = [{'id': owner_id}] + ([{'emails': list(emails)}] if emails else [])
+        self.owner_id = owner_id
 
     def commits(self, repo):
         owner, name = repo.split('/')
-        seen = set()
-        for author in self.authors:
-            edges = self.client.paginate(
-                self.COMMITS, {'repo_name': name, 'owner': owner, 'author': author},
-                ['repository', 'defaultBranchRef', 'target', 'history'], 'recursive_loc',
-                empty_if_null=('defaultBranchRef',))
-            for edge in edges:
-                node = edge['node']
-                if node is None or node['oid'] in seen:
-                    continue
-                seen.add(node['oid'])
+        edges = self.client.paginate(
+            self.COMMITS, {'repo_name': name, 'owner': owner, 'author': {'id': self.owner_id}},
+            ['repository', 'defaultBranchRef', 'target', 'history'], 'recursive_loc',
+            empty_if_null=('defaultBranchRef',))
+        for edge in edges:
+            node = edge['node']
+            if node is not None:
                 yield Commit(node['oid'], node['parents']['totalCount'])
 
     def changes(self, repo, sha):
@@ -218,7 +211,6 @@ class GitHubHistory:
 
 def main():
     login = os.environ['USER_NAME']
-    emails = [e.strip() for e in os.environ.get('AUTHOR_EMAILS', '').split(',') if e.strip()]
     client = GitHubClient(RequestsTransport(os.environ['ACCESS_TOKEN']))
     report = RunReport()
     print('Calculation times:')
@@ -235,7 +227,7 @@ def main():
         # share one checkout without clobbering each other.
         loc = loc_ledger.tally(
             [Repo(r['name'], r['total_commits']) for r in all_repos],
-            GitHubHistory(client, owner_id, emails),
+            GitHubHistory(client, owner_id),
             cache_path='cache/' + hashlib.sha256(login.encode('utf-8')).hexdigest() + '.txt',
             excludes=loc_ledger.load_excludes('cache/exclude_paths.txt'),
         )
